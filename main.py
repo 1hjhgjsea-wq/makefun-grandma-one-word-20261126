@@ -16,8 +16,15 @@ OUTPUT_PATH = Path("/output/entry.txt")
 
 
 def main() -> None:
+    # Guard: the entry must be exactly one word, within the gate's
+    # length limits (1-30 UTF-8 characters, not only whitespace).
+    if not WORD or len(WORD) > 30 or WORD != WORD.strip() or any(ch.isspace() for ch in WORD):
+        raise SystemExit(f"invalid entry word: {WORD!r}")
     OUTPUT_PATH.parent.mkdir(parents=True, exist_ok=True)
     OUTPUT_PATH.write_text(WORD, encoding="utf-8")
+    # Verify: read back what was written and compare it to WORD.
+    if OUTPUT_PATH.read_text(encoding="utf-8") != WORD:
+        raise SystemExit("verification failed: written entry does not match WORD")
 
 
 if __name__ == "__main__":
